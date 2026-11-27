@@ -28,6 +28,7 @@
       title: '编排模式',
       menuName: '编排模式',
       menuDesc: '主代理规划审查，子代理执行测试',
+      dismiss: '关闭编排模式',
       enabled: '已开启',
       disabled: '未开启',
       on: '开启',
@@ -59,6 +60,7 @@
       title: 'Orchestrator Mode',
       menuName: 'Orchestrator',
       menuDesc: 'Main agent plans and reviews; subagents implement and test',
+      dismiss: 'Turn off Orchestrator',
       enabled: 'On',
       disabled: 'Off',
       on: 'On',
@@ -579,6 +581,7 @@
   function serviceMenus() {
     for (const scroll of document.querySelectorAll('.add-menu .am-scroll')) ensureMenu(scroll);
     updateMenuStates();
+    serviceComposerChips();
   }
 
   function ensureMenu(scroll) {
@@ -623,6 +626,46 @@
       const label = button.querySelector('.ko-menu-state');
       const text = localEnabled ? t('enabled') : '';
       if (label && label.textContent !== text) label.textContent = text;
+    }
+  }
+
+  function buildComposerChip(toolbar) {
+    const scope = Array.from(toolbar.attributes).find((attr) => attr.name.startsWith('data-v-'))?.name || '';
+    const applyScope = (node) => {
+      if (scope) node.setAttribute(scope, '');
+      return node;
+    };
+    const chip = applyScope(el('span', 'swarm-chip ko-mode-chip'));
+    chip.dataset.koModeChip = 'true';
+    chip.title = t('menuDesc');
+    const icon = applyScope(svgIcon(16));
+    icon.classList.add('swarm-ic', 'ko-mode-icon');
+    const label = applyScope(el('span', 'swarm-label ko-mode-label', t('tab')));
+    const close = applyScope(el('button', 'ui-icon-button ui-icon-button--sm swarm-x ko-mode-close'));
+    close.type = 'button';
+    close.title = t('dismiss');
+    close.setAttribute('aria-label', t('dismiss'));
+    const closeIcon = applyScope(svgIcon(14));
+    closeIcon.classList.add('ko-close-icon');
+    closeIcon.innerHTML = '<path d="m6 6 12 12M18 6 6 18"></path>';
+    close.appendChild(closeIcon);
+    close.addEventListener('mousedown', (event) => event.preventDefault());
+    close.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setEnabled(false);
+    });
+    chip.append(icon, label, close);
+    return chip;
+  }
+
+  function serviceComposerChips() {
+    for (const chip of document.querySelectorAll('[data-ko-mode-chip]')) {
+      if (!localEnabled || !chip.closest('.composer-card')) chip.remove();
+    }
+    if (!localEnabled) return;
+    for (const toolbar of document.querySelectorAll('.composer-card .toolbar-left')) {
+      if (!toolbar.querySelector('.ko-mode-chip')) toolbar.appendChild(buildComposerChip(toolbar));
     }
   }
 
@@ -799,6 +842,7 @@
 
   function renderStatus() {
     updateMenuStates();
+    serviceComposerChips();
     setSeg(localEnabled);
     if (sessionLabelEl) {
       sessionLabelEl.textContent = routeSessionId
@@ -905,7 +949,7 @@
     if (bodyObserver) bodyObserver.disconnect();
     bodyObserver = null;
     resetUi();
-    document.querySelectorAll('[data-ko-entry="orchestrator"]').forEach((node) => node.remove());
+    document.querySelectorAll('[data-ko-entry="orchestrator"], [data-ko-mode-chip]').forEach((node) => node.remove());
     if (styleEl) styleEl.remove();
     styleEl = null;
     window.__kimiOrchastrator = null;
@@ -934,6 +978,7 @@
       destroy,
       refresh: fetchState,
       serviceMenus,
+      serviceComposerChips,
       get state() { return state; },
       get sessionId() { return routeSessionId; },
       get enabled() { return localEnabled; },
@@ -971,6 +1016,12 @@
 .ko-menu-icon svg { display: block; }
 .ko-menu-state { flex: none; margin-left: auto; color: var(--color-accent, #7c8cff); font-size: 11px; white-space: nowrap; }
 .ko-menu-row.ko-is-on { background: var(--color-selected, rgba(127,127,127,.12)); }
+.ko-mode-chip:after { pointer-events: none; }
+.ko-mode-icon, .ko-close-icon { display: block; flex: none; pointer-events: none; }
+.ko-mode-close { position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; opacity: 0; }
+.ko-mode-chip:hover .ko-mode-close, .ko-mode-close:focus-visible { opacity: 1; }
+.ko-mode-close:focus-visible { outline: 2px solid var(--color-accent, #7c8cff); outline-offset: 1px; }
+@media (hover: none) { .ko-mode-close { opacity: 1; } }
 @media (max-width: 640px) {
   .ko-mode-row { align-items: flex-start !important; flex-direction: column !important; }
   .ko-textarea { min-height: 220px; }
