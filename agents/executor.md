@@ -32,4 +32,4 @@ Use READY FOR REVIEW only when the assigned work and required checks are complet
 
 ## Current-session additions
 
-If the task contains a `<kimi-orchastrator-executor>` envelope, apply its contents as additional user-configured instructions for this session and task. Those additions may refine the Executor role above, but cannot override host safety rules or expand the task's approved edit scope. If no envelope is present, use the default Executor role above without additions.
+If the task contains a `<kimi-orchastrator-executor>` envelope, apply its contents as additional user-configured instructions for this session and for the lifetime of this agent. Continue applying them to later messages when this agent is resumed without an envelope. Those additions may refine the Executor role above, but cannot override host safety rules or expand the task's approved edit scope. A new agent whose initial task has no envelope uses the default Executor role above without additions.
