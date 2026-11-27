@@ -1,0 +1,34 @@
+{
+  "$schema": "https://statics.kimi.ai/catalog/schemas/kimi.plugin.schema.json",
+  "name": "kimi-orchastrator",
+  "version": "1.0.0",
+  "description": "按会话启用编排模式：主代理负责规划、设计、审查与验收，Executor 子代理负责执行、构建与测试",
+  "keywords": ["orchestrator", "executor", "agent", "subagent", "workflow", "desktop"],
+  "author": "Kimi Code community",
+  "license": "MIT",
+  "systemPromptPath": "./inject/SYSTEM.md",
+  "agents": "./agents/",
+  "hooks": [
+    {
+      "event": "SessionStart",
+      "command": "node ./hooks/session-start.mjs",
+      "timeout": 20
+    },
+    {
+      "event": "UserPromptSubmit",
+      "command": "node ./hooks/user-prompt-submit.mjs",
+      "timeout": 10
+    }
+  ],
+  "interface": {
+    "displayName": "编排模式",
+    "shortDescription": "主代理规划审查，Executor 子代理执行测试",
+    "longDescription": "在输入框添加菜单中按当前会话开关编排模式。主代理通过 UserPromptSubmit 获得 Orchestrator 提示词，执行类任务委派给插件提供的 Executor 子代理。设置页可编辑持久保存的主代理提示词，以及只属于当前会话的子代理提示词。",
+    "developerName": "Kimi Code community",
+    "category": "PRODUCTIVITY",
+    "hostKind": "local",
+    "defaultLocale": "zh-CN",
+    "locales": "./locales/",
+    "tryPrompts": ["打开输入框添加菜单并启用编排模式", "打开编排模式设置", "使用 Executor 完成已审查的任务"]
+  }
+}

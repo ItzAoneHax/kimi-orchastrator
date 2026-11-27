@@ -1,0 +1,6 @@
+{
+  "displayName": "Orchestrator Mode",
+  "shortDescription": "The main agent plans and reviews; Executor subagents implement and test",
+  "longDescription": "Enable Orchestrator mode per session from the composer Add menu. A UserPromptSubmit hook delivers the Orchestrator prompt to the main agent, while implementation tasks are delegated to the plugin's Executor agent. Settings provide a persistent main-agent prompt and a subagent prompt scoped to the current session.",
+  "tryPrompts": ["Enable Orchestrator mode from the composer Add menu", "Open Orchestrator settings", "Use Executor for an approved implementation task"]
+}

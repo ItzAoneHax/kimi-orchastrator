@@ -1,0 +1,17 @@
+{
+  "name": "kimi-orchastrator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Per-session Orchestrator and Executor mode for Kimi Code Desktop",
+  "license": "MIT",
+  "scripts": {
+    "install-inpage": "node lib/cli.mjs install",
+    "remove-inpage": "node lib/cli.mjs remove",
+    "start": "node lib/cli.mjs start",
+    "status": "node lib/cli.mjs status",
+    "check": "node --check web/inpage/kimi-orchastrator.js && node --check lib/service.mjs && node --check lib/prompt.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
